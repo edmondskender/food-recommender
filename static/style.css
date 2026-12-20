@@ -1,31 +1,73 @@
 /* Kitchen Notebook & Culinary Ledger design system (offline-safe, zero CDNs) */
+/* Self-hosted fonts (OFL) — 100% offline-ready for the uni server */
+@font-face {
+    font-family: "DM Sans";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("fonts/dm-sans-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "DM Sans";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("fonts/dm-sans-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Instrument Serif";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/instrument-serif-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Instrument Serif";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/instrument-serif-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
     --paper: #ffffff;
     --chalk: #f3f6f4;
+    --surface-2: #e9efec;
     --ink: #121714;
     --slate: #4f5d56;
     --cobalt: #1d4ed8;
     --cobalt-dark: #1e40af;
+    --badge-bg: rgba(29, 78, 216, 0.1);
     --saffron: #b45309;
     --saffron-soft: #fffbeb;
     --star-idle: #c2cbc6;
     --line: #d9e0dc;
-    --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    --font-serif: "Instrument Serif", Georgia, serif;
+    --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
     color-scheme: light;
 }
 
+/* Obsidian & Indigo Dark Mode */
 :root[data-theme="dark"] {
-    --paper: #111513;
-    --chalk: #181e1b;
-    --ink: #eef2f0;
-    --slate: #9aa8a1;
-    --cobalt: #60a5fa;
-    --cobalt-dark: #3b82f6;
+    --paper: #0b0d12;
+    --chalk: #13161f;
+    --surface-2: #1b202c;
+    --ink: #f3f4f6;
+    --slate: #94a3b8;
+    --cobalt: #818cf8;
+    --cobalt-dark: #6366f1;
+    --badge-bg: rgba(129, 140, 248, 0.14);
     --saffron: #fbbf24;
-    --saffron-soft: #2a2110;
-    --star-idle: #47524c;
-    --line: #2a332e;
+    --saffron-soft: rgba(251, 191, 36, 0.12);
+    --star-idle: #3f4759;
+    --line: #242938;
     color-scheme: dark;
 }
 
@@ -38,6 +80,7 @@ body {
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -87,11 +130,11 @@ input:focus-visible {
 
 .brand {
     font-family: var(--font-serif);
-    font-size: 1.35rem;
-    font-weight: 700;
+    font-size: 1.6rem;
+    font-weight: 400;
     color: var(--ink);
     text-decoration: none;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
 }
 
 .nav-links {
@@ -161,7 +204,7 @@ input:focus-visible {
 .pantry-rail {
     background: var(--chalk);
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 10px;
     padding: 1.5rem;
     position: sticky;
     top: 4.75rem;
@@ -175,10 +218,11 @@ input:focus-visible {
 
 .rail-title {
     font-family: var(--font-serif);
-    font-size: 1.75rem;
-    line-height: 1.18;
+    font-size: 2.05rem;
+    font-weight: 400;
+    line-height: 1.12;
     margin: 0 0 0.65rem;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
 }
 
 .rail-intro,
@@ -265,10 +309,11 @@ input:focus-visible {
 .chip-btn,
 .chip-link {
     border: 1px solid var(--line);
-    background: var(--paper);
+    background: var(--surface-2);
     color: var(--ink);
-    border-radius: 3px;
-    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.65rem;
+    font: inherit;
     font-size: 0.82rem;
     cursor: pointer;
     text-decoration: none;
@@ -320,7 +365,7 @@ input:focus-visible {
     font: inherit;
     font-size: 0.92rem;
     font-weight: 600;
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 0.6rem 1.05rem;
     cursor: pointer;
     text-decoration: none;
@@ -333,7 +378,7 @@ input:focus-visible {
 }
 
 :root[data-theme="dark"] .btn-primary {
-    color: #0b1120;
+    color: #090b10;
 }
 
 .btn-primary:hover {
@@ -342,14 +387,15 @@ input:focus-visible {
 }
 
 .btn-outline {
-    background: var(--paper);
+    background: var(--chalk);
     color: var(--ink);
     border: 1px solid var(--line);
     padding: 0.4rem 0.8rem;
 }
 
 .btn-outline:hover {
-    border-color: var(--ink);
+    border-color: var(--slate);
+    background: var(--surface-2);
 }
 
 .btn-text {
@@ -365,13 +411,15 @@ input:focus-visible {
     align-items: baseline;
     gap: 1rem;
     padding-bottom: 0.75rem;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 2px solid var(--line);
     margin-bottom: 1.5rem;
 }
 
 .results-head h2 {
     font-family: var(--font-serif);
-    font-size: 1.5rem;
+    font-size: 1.85rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
     margin: 0;
 }
 
@@ -383,8 +431,10 @@ input:focus-visible {
 
 /* Featured Lead Recipe (#1 match) */
 .lead-recipe {
-    padding: 0 0 1.75rem;
-    border-bottom: 2px solid var(--line);
+    padding: 1.5rem 1.6rem;
+    background: var(--chalk);
+    border: 1px solid var(--line);
+    border-radius: 12px;
     margin-bottom: 1.75rem;
 }
 
@@ -393,22 +443,26 @@ input:focus-visible {
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.65rem;
 }
 
 .match-indicator {
-    font-size: 0.88rem;
-    font-weight: 700;
+    font-size: 0.84rem;
+    font-weight: 600;
     color: var(--cobalt);
+    background: var(--badge-bg);
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
     font-variant-numeric: tabular-nums;
 }
 
 .lead-title {
     font-family: var(--font-serif);
-    font-size: clamp(1.7rem, 3vw, 2.25rem);
-    line-height: 1.15;
+    font-size: clamp(2.05rem, 3.4vw, 2.6rem);
+    font-weight: 400;
+    line-height: 1.1;
     margin: 0 0 0.6rem;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
 }
 
 .lead-title a {
@@ -431,9 +485,9 @@ input:focus-visible {
     flex-wrap: wrap;
     gap: 1.5rem;
     margin: 0 0 1rem;
-    padding: 0.75rem 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    padding: 0.75rem 1rem;
+    background: var(--surface-2);
+    border-radius: 8px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -492,8 +546,9 @@ input:focus-visible {
 
 .ledger-title {
     font-family: var(--font-serif);
-    font-size: 1.25rem;
-    line-height: 1.25;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.18;
     margin: 0;
 }
 
@@ -587,10 +642,11 @@ input:focus-visible {
 
 .sheet-header h1 {
     font-family: var(--font-serif);
-    font-size: clamp(1.85rem, 3.5vw, 2.5rem);
-    line-height: 1.15;
+    font-size: clamp(2.15rem, 3.8vw, 2.85rem);
+    font-weight: 400;
+    line-height: 1.1;
     margin: 0 0 0.5rem;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
 }
 
 .sheet-desc {
@@ -636,7 +692,8 @@ input:focus-visible {
 
 .rating-bar h2 {
     font-family: var(--font-serif);
-    font-size: 1.15rem;
+    font-size: 1.4rem;
+    font-weight: 400;
     margin: 0 0 0.15rem;
 }
 
@@ -690,7 +747,8 @@ input:focus-visible {
 .profile-section h2,
 .taste-block h2 {
     font-family: var(--font-serif);
-    font-size: 1.3rem;
+    font-size: 1.55rem;
+    font-weight: 400;
     margin: 0 0 0.85rem;
 }
 
@@ -738,13 +796,14 @@ input:focus-visible {
 /* Profile */
 .profile-header {
     padding-bottom: 1.5rem;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 2px solid var(--line);
     margin-bottom: 2rem;
 }
 
 .profile-header h1 {
     font-family: var(--font-serif);
-    font-size: 2rem;
+    font-size: 2.35rem;
+    font-weight: 400;
     margin: 0 0 0.35rem;
 }
 
@@ -793,6 +852,8 @@ input:focus-visible {
 
 .empty-state h3 {
     font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 400;
     margin: 0 0 0.4rem;
 }
 
