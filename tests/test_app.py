@@ -152,3 +152,13 @@ class TestFlaskApp(unittest.TestCase):
             json={"recipe_id": self.valid_recipe_id, "rating": 10**400},
         )
         self.assertEqual(r_huge.status_code, 400)
+
+    def test_dark_mode_toggle_and_css_tokens_exist(self):
+        resp = self.client.get("/")
+        self.assertIn('id="theme-toggle"', resp.get_data(as_text=True))
+        with self.client.get("/static/style.css") as css_resp:
+            self.assertIn('[data-theme="dark"]', css_resp.get_data(as_text=True))
+        with self.client.get("/static/script.js") as js_resp:
+            js_text = js_resp.get_data(as_text=True)
+            self.assertIn("theme-toggle", js_text)
+            self.assertIn("localStorage", js_text)

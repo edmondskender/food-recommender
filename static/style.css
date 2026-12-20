@@ -7,9 +7,26 @@
     --cobalt: #1d4ed8;
     --cobalt-dark: #1e40af;
     --saffron: #b45309;
+    --saffron-soft: #fffbeb;
+    --star-idle: #c2cbc6;
     --line: #d9e0dc;
     --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    --paper: #111513;
+    --chalk: #181e1b;
+    --ink: #eef2f0;
+    --slate: #9aa8a1;
+    --cobalt: #60a5fa;
+    --cobalt-dark: #3b82f6;
+    --saffron: #fbbf24;
+    --saffron-soft: #2a2110;
+    --star-idle: #47524c;
+    --line: #2a332e;
+    color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -96,6 +113,13 @@ input:focus-visible {
     border-bottom-color: var(--cobalt);
 }
 
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
 .user-switcher {
     display: flex;
     gap: 0.5rem;
@@ -109,6 +133,8 @@ input:focus-visible {
     width: 135px;
     font: inherit;
     font-size: 0.92rem;
+    background: var(--paper);
+    color: var(--ink);
 }
 
 /* Main */
@@ -304,6 +330,10 @@ input:focus-visible {
     background: var(--cobalt);
     color: #fff;
     border: 1px solid var(--cobalt);
+}
+
+:root[data-theme="dark"] .btn-primary {
+    color: #0b1120;
 }
 
 .btn-primary:hover {
@@ -528,7 +558,7 @@ input:focus-visible {
 .fav-btn.is-active {
     color: var(--saffron);
     border-color: var(--saffron);
-    background: #fffbeb;
+    background: var(--saffron-soft);
 }
 
 /* Recipe Detail Sheet */
@@ -623,7 +653,7 @@ input:focus-visible {
 .star-btn {
     border: 1px solid var(--line);
     background: var(--paper);
-    color: #c2cbc6;
+    color: var(--star-idle);
     font-size: 1.35rem;
     line-height: 1;
     padding: 0.35rem 0.5rem;

@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Was koche ich heute?{% endblock %}</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("theme");
+                var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+                document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+            } catch (_e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script defer src="{{ url_for('static', filename='script.js') }}"></script>
 </head>
@@ -15,16 +24,21 @@
                 <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Küche</a>
                 <a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Mein Profil</a>
             </nav>
-            <form class="user-switcher" method="post" action="{{ url_for('switch_user') }}">
-                <label class="sr-only" for="username-input">Aktiver Name</label>
-                <input id="username-input" type="text" name="username" value="{{ current_user.username }}" list="known-users" placeholder="Name eingeben" maxlength="40">
-                <datalist id="known-users">
-                    {% for u in all_users %}
-                    <option value="{{ u.username }}"></option>
-                    {% endfor %}
-                </datalist>
-                <button type="submit" class="btn-outline">Profil wechseln</button>
-            </form>
+            <div class="header-controls">
+                <form class="user-switcher" method="post" action="{{ url_for('switch_user') }}">
+                    <label class="sr-only" for="username-input">Aktiver Name</label>
+                    <input id="username-input" type="text" name="username" value="{{ current_user.username }}" list="known-users" placeholder="Name eingeben" maxlength="40">
+                    <datalist id="known-users">
+                        {% for u in all_users %}
+                        <option value="{{ u.username }}"></option>
+                        {% endfor %}
+                    </datalist>
+                    <button type="submit" class="btn-outline">Profil wechseln</button>
+                </form>
+                <button type="button" id="theme-toggle" class="btn-outline theme-toggle" aria-label="Farbschema umschalten">
+                    Dunkel
+                </button>
+            </div>
         </div>
     </header>
 

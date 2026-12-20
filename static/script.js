@@ -1,4 +1,25 @@
 (() => {
+    // Dark / Light theme toggle (persisted in localStorage)
+    const themeToggle = document.getElementById("theme-toggle");
+    if (themeToggle) {
+        const syncThemeLabel = () => {
+            const isDark = document.documentElement.dataset.theme === "dark";
+            themeToggle.textContent = isDark ? "Hell" : "Dunkel";
+            themeToggle.setAttribute("aria-pressed", String(isDark));
+        };
+        syncThemeLabel();
+        themeToggle.addEventListener("click", () => {
+            const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+            document.documentElement.dataset.theme = next;
+            try {
+                localStorage.setItem("theme", next);
+            } catch (_err) {
+                // Ignore storage restrictions
+            }
+            syncThemeLabel();
+        });
+    }
+
     function appendIngredient(input, value) {
         const parts = input.value
             .split(",")
