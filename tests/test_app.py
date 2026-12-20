@@ -121,3 +121,34 @@ class TestFlaskApp(unittest.TestCase):
             self.assertEqual(css_resp.status_code, 200)
         with self.client.get("/static/script.js") as js_resp:
             self.assertEqual(js_resp.status_code, 200)
+
+    def test_html5_filter_inputs_allow_placeholder_values(self):
+        resp = self.client.get("/")
+        html = resp.get_data(as_text=True)
+        # With min="1", step="5" or step="50" makes 25/30/550 invalid in HTML5
+        self.assertNotIn('min="1" step="5"', html)
+        self.assertNotIn('min="1" step="50"', html)
+
+    def test_inf_filter_query_params_do_not_500(self):
+        resp = self.client.get("/?max_duration=inf&max_kcal=1e400&min_protein=inf")
+        self.assertEqual(resp.status_code, 200)
+
+    def test_api_handles_non_dict_json_and_overflow_values(self):
+        for body in ("[1, 2]", '"hello"', "123"):
+            r1 = self.client.post("/api/rate", data=body, content_type="application/json")
+            self.assertEqual(r1.status_code, 400)
+            r2 = self.client.post("/api/favorite", data=body, content_type="application/json")
+            self.assertEqual(r2.status_code, 400)
+
+        r_inf = self.client.post(
+            "/api/rate",
+            data='{"recipe_id": 1e500, "rating": 5}',
+            content_type="application/json",
+        )
+        self.assertEqual(r_inf.status_code, 400)
+
+        r_huge = self.client.post(
+            "/api/rate",
+            json={"recipe_id": self.valid_recipe_id, "rating": 10**400},
+        )
+        self.assertEqual(r_huge.status_code, 400)

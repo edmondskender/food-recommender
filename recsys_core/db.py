@@ -7,6 +7,7 @@ import math
 import os
 import re
 import sqlite3
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -131,6 +132,7 @@ class UserStore:
     def __init__(self, db_path: Path) -> None:
         self.db_path = Path(db_path).resolve()
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._write_lock = threading.Lock()
         self._init_schema()
 
     def _connect(self) -> sqlite3.Connection:
@@ -215,7 +217,7 @@ class UserStore:
     def upsert_rating(self, user_id: int, recipe_id: int, rating: float) -> None:
         try:
             value = float(rating)
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise ValueError("Rating must be a number between 1 and 5.") from exc
         if math.isnan(value) or math.isinf(value) or not (1.0 <= value <= 5.0):
             raise ValueError("Rating must be between 1 and 5.")
@@ -248,24 +250,33 @@ class UserStore:
 
     def toggle_favorite(self, user_id: int, recipe_id: int) -> bool:
         now = _utc_now_iso()
-        with self._connect() as conn:
-            existing = conn.execute(
-                "SELECT 1 FROM favorites WHERE user_id = ? AND recipe_id = ?",
-                (int(user_id), int(recipe_id)),
-            ).fetchone()
-            if existing is not None:
-                conn.execute(
-                    "DELETE FROM favorites WHERE user_id = ? AND recipe_id = ?",
+        with self._write_lock:
+            conn = sqlite3.connect(self.db_path, timeout=10.0, isolation_level=None)
+            try:
+                conn.execute("PRAGMA foreign_keys = ON")
+                conn.execute("BEGIN IMMEDIATE")
+                existing = conn.execute(
+                    "SELECT 1 FROM favorites WHERE user_id = ? AND recipe_id = ?",
                     (int(user_id), int(recipe_id)),
+                ).fetchone()
+                if existing is not None:
+                    conn.execute(
+                        "DELETE FROM favorites WHERE user_id = ? AND recipe_id = ?",
+                        (int(user_id), int(recipe_id)),
+                    )
+                    conn.execute("COMMIT")
+                    return False
+                conn.execute(
+                    "INSERT INTO favorites (user_id, recipe_id, created_at) VALUES (?, ?, ?)",
+                    (int(user_id), int(recipe_id), now),
                 )
-                conn.commit()
-                return False
-            conn.execute(
-                "INSERT INTO favorites (user_id, recipe_id, created_at) VALUES (?, ?, ?)",
-                (int(user_id), int(recipe_id), now),
-            )
-            conn.commit()
-            return True
+                conn.execute("COMMIT")
+                return True
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
+            finally:
+                conn.close()
 
     def get_user_favorites(self, user_id: int) -> set[int]:
         with self._connect() as conn:

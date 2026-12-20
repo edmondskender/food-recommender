@@ -64,10 +64,32 @@ class TestDatabaseLayer(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store = UserStore(Path(tmp) / "app.db")
             user = store.get_or_create_user("Gast")
-            for bad in (0, -1, 5.5, 6, float("nan"), "not-a-number"):
+            for bad in (0, -1, 5.5, 6, float("nan"), "not-a-number", 10**400):
                 with self.assertRaises(ValueError):
                     store.upsert_rating(user["id"], 42, bad)
             self.assertEqual(store.get_user_ratings(user["id"]), {})
+
+    def test_concurrent_toggle_favorite_does_not_raise_integrity_error(self):
+        import threading
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = UserStore(Path(tmp) / "app.db")
+            user = store.get_or_create_user("Gast")
+            errors: list[Exception] = []
+
+            def worker():
+                try:
+                    for _ in range(15):
+                        store.toggle_favorite(user["id"], 101)
+                except Exception as exc:
+                    errors.append(exc)
+
+            threads = [threading.Thread(target=worker) for _ in range(4)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+            self.assertEqual(errors, [])
 
     def test_catalog_store_reads_prebuilt_db(self):
         catalog = CatalogStore(CATALOG_DB)

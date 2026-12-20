@@ -15,6 +15,13 @@ MMR_MIN_CANDIDATE_POOL = 40
 PROFILE_PREDICT_SCALE = 1.2
 
 
+@dataclass(frozen=True)
+class _UserState:
+    user_seen: dict[int, set[int]]
+    user_ratings: dict[int, dict[int, float]]
+    user_profiles: dict[int, dict[str, float]]
+
+
 @dataclass
 class Recommendation:
     recipe_id: int
@@ -76,15 +83,12 @@ class ContentBasedRecommender:
             self._bayesian_rating[rid] = bayes
             self._quality_prior[rid] = max(0.0, min(1.0, (bayes - 1.0) / 4.0))
 
-        self._user_seen: dict[int, set[int]] = {}
-        self._user_ratings: dict[int, dict[int, float]] = {}
-        self._user_profiles: dict[int, dict[str, float]] = {}
+        self._state = _UserState(user_seen={}, user_ratings={}, user_profiles={})
 
     def fit(self, interactions: Iterable[Any], items: Any = None) -> ContentBasedRecommender:
-        """Fit user taste profiles from (user_id, item_id, rating) interactions."""
-        self._user_seen = {}
-        self._user_ratings = {}
-        self._user_profiles = {}
+        """Fit user taste profiles from (user_id, item_id, rating) interactions atomically."""
+        user_seen: dict[int, set[int]] = {}
+        user_ratings: dict[int, dict[int, float]] = {}
 
         for row in interactions:
             if isinstance(row, dict):
@@ -95,12 +99,18 @@ class ContentBasedRecommender:
                 uid = int(row[0])
                 iid = int(row[1])
                 rating = float(row[2])
-            self._user_seen.setdefault(uid, set()).add(iid)
-            self._user_ratings.setdefault(uid, {})[iid] = rating
+            user_seen.setdefault(uid, set()).add(iid)
+            user_ratings.setdefault(uid, {})[iid] = rating
 
-        for uid, rated in self._user_ratings.items():
-            self._user_profiles[uid] = self._build_user_profile(rated, favorites=None)
-
+        user_profiles = {
+            uid: self._build_user_profile(rated, favorites=None)
+            for uid, rated in user_ratings.items()
+        }
+        self._state = _UserState(
+            user_seen=user_seen,
+            user_ratings=user_ratings,
+            user_profiles=user_profiles,
+        )
         return self
 
     def _build_user_profile(
@@ -134,20 +144,22 @@ class ContentBasedRecommender:
 
     def _get_effective_profile(
         self,
+        state: _UserState,
         user_id: int | None,
         favorites: set[int] | None = None,
     ) -> dict[str, float]:
         if user_id is None:
             return {}
         if not favorites:
-            return self._user_profiles.get(user_id, {})
-        rated = self._user_ratings.get(user_id, {})
+            return state.user_profiles.get(user_id, {})
+        rated = state.user_ratings.get(user_id, {})
         return self._build_user_profile(rated, favorites=favorites)
 
     def predict(self, user_id: int, item_id: int) -> float:
         """Predict rating on [1.0, 5.0] scale for Lab-Framework MAE/RMSE compatibility."""
+        state = self._state
         prior = self._bayesian_rating.get(item_id, self.global_mean)
-        profile = self._user_profiles.get(user_id)
+        profile = state.user_profiles.get(user_id)
         vec = self.recipe_vectors.get(item_id)
         if not profile or not vec:
             return max(1.0, min(5.0, float(prior)))
@@ -157,8 +169,9 @@ class ContentBasedRecommender:
 
     def recommend(self, user_id: int, k: int = 10) -> list[int]:
         """Return up to k unseen item IDs (strict Lab-Framework BaseRecommender contract)."""
-        seen = self._user_seen.get(user_id, set())
-        profile = self._user_profiles.get(user_id, {})
+        state = self._state
+        seen = state.user_seen.get(user_id, set())
+        profile = state.user_profiles.get(user_id, {})
 
         scored: list[tuple[float, int]] = []
         for rid in self.recipes_meta:
@@ -245,10 +258,11 @@ class ContentBasedRecommender:
         k: int = 12,
     ) -> list[Recommendation]:
         """Context-aware recommendations with hard filters, diversity, and German explanations."""
+        state = self._state
         query_vec, query_tokens = self._build_query_vector(ingredients)
-        profile = self._get_effective_profile(user_id, favorites=favorites)
+        profile = self._get_effective_profile(state, user_id, favorites=favorites)
         disliked = (
-            {rid for rid, r in self._user_ratings.get(user_id, {}).items() if r <= 2.0}
+            {rid for rid, r in state.user_ratings.get(user_id, {}).items() if r <= 2.0}
             if (user_id is not None and hide_disliked)
             else set()
         )
@@ -382,7 +396,8 @@ class ContentBasedRecommender:
         limit: int = 8,
     ) -> list[str]:
         """Return top positively weighted ingredients from the user's learned taste profile."""
-        profile = self._get_effective_profile(user_id, favorites=favorites)
+        state = self._state
+        profile = self._get_effective_profile(state, user_id, favorites=favorites)
         positive = [(w, ing) for ing, w in profile.items() if w > 0.0]
         positive.sort(key=lambda pair: (-pair[0], pair[1]))
         return [ing for _, ing in positive[: max(1, int(limit))]]

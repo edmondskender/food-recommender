@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import logging
+import math
 import os
 import platform
 import secrets
+import threading
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
@@ -47,9 +49,9 @@ def _parse_positive_float(raw: str | None) -> float | None:
         return None
     try:
         val = float(text)
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
-    return val if val > 0 else None
+    return val if math.isfinite(val) and val > 0 else None
 
 
 def _parse_ingredients_param(raw: str | None) -> list[str]:
@@ -81,6 +83,7 @@ def create_app(
     ingredient_idf = catalog.get_ingredient_idf()
     recommender = ContentBasedRecommender(recipes_meta, recipe_vectors, ingredient_idf)
     recommender.fit(user_store.get_all_ratings())
+    fit_lock = threading.Lock()
 
     flask_app.extensions["catalog"] = catalog
     flask_app.extensions["user_store"] = user_store
@@ -216,12 +219,14 @@ def create_app(
 
     @flask_app.post("/api/rate")
     def api_rate():
-        payload = request.get_json(silent=True) or {}
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify({"error": "Invalid JSON object"}), 400
         raw_rid = payload.get("recipe_id")
         raw_rating = payload.get("rating")
         try:
             recipe_id = int(raw_rid)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return jsonify({"error": "Invalid recipe_id"}), 400
 
         if recipe_id not in recipes_meta:
@@ -235,15 +240,18 @@ def create_app(
 
         rating_val = float(raw_rating)
         user_store.log_interaction(user["id"], recipe_id, "rate", {"rating": rating_val})
-        recommender.fit(user_store.get_all_ratings())
+        with fit_lock:
+            recommender.fit(user_store.get_all_ratings())
         return jsonify({"status": "ok", "recipe_id": recipe_id, "rating": rating_val})
 
     @flask_app.post("/api/favorite")
     def api_favorite():
-        payload = request.get_json(silent=True) or {}
+        payload = request.get_json(silent=True)
+        if not isinstance(payload, dict):
+            return jsonify({"error": "Invalid JSON object"}), 400
         try:
             recipe_id = int(payload.get("recipe_id"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return jsonify({"error": "Invalid recipe_id"}), 400
 
         if recipe_id not in recipes_meta:

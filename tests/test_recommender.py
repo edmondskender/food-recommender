@@ -177,3 +177,21 @@ class TestContentBasedRecommender(unittest.TestCase):
         self.assertEqual(len(sims), 3)
         self.assertNotIn(101, [r.recipe_id for r in sims])
         self.assertIn(sims[0].recipe_id, {105, 106})
+
+    def test_fit_swaps_state_atomically_for_thread_safety(self):
+        rec = _make_sample_recommender()
+        rec.fit([(1, 101, 5.0), (1, 102, 1.0)])
+        mid_fit_results: list[list[int]] = []
+
+        def slow_interactions():
+            # While fit() is consuming new interactions, concurrent readers must still
+            # observe the complete previous state (101 and 102 excluded for user 1).
+            mid_fit_results.append(rec.recommend(1, k=5))
+            yield (1, 101, 5.0)
+            yield (1, 102, 1.0)
+            yield (2, 103, 5.0)
+
+        rec.fit(slow_interactions())
+        self.assertEqual(len(mid_fit_results), 1)
+        self.assertNotIn(101, mid_fit_results[0])
+        self.assertNotIn(102, mid_fit_results[0])

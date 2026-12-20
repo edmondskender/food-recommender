@@ -37,15 +37,15 @@
         <div class="filters-grid">
             <label class="filter-field">
                 <span>Max. Kochzeit (Min.)</span>
-                <input type="number" name="max_duration" min="1" step="5" value="{{ max_duration|int if max_duration else '' }}" placeholder="z. B. 30">
+                <input type="number" name="max_duration" min="1" step="1" value="{{ max_duration|int if max_duration else '' }}" placeholder="z. B. 30">
             </label>
             <label class="filter-field">
                 <span>Max. Kalorien (kcal)</span>
-                <input type="number" name="max_kcal" min="1" step="50" value="{{ max_kcal|int if max_kcal else '' }}" placeholder="z. B. 550">
+                <input type="number" name="max_kcal" min="1" step="1" value="{{ max_kcal|int if max_kcal else '' }}" placeholder="z. B. 550">
             </label>
             <label class="filter-field">
                 <span>Min. Protein (g)</span>
-                <input type="number" name="min_protein" min="1" step="5" value="{{ min_protein|int if min_protein else '' }}" placeholder="z. B. 25">
+                <input type="number" name="min_protein" min="1" step="1" value="{{ min_protein|int if min_protein else '' }}" placeholder="z. B. 25">
             </label>
             <label class="filter-checkbox">
                 <input type="checkbox" name="hide_disliked" value="1" {% if hide_disliked %}checked{% endif %}>

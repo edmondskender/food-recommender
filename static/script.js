@@ -85,9 +85,11 @@
     // Favorite toggles
     document.querySelectorAll(".fav-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
+            if (btn.disabled) return;
             const url = btn.dataset.url;
             const recipeId = Number(btn.dataset.recipeId);
             if (!url || !recipeId) return;
+            btn.disabled = true;
             try {
                 const resp = await fetch(url, {
                     method: "POST",
@@ -107,6 +109,8 @@
                 }
             } catch (_err) {
                 // Ignore transient network errors
+            } finally {
+                btn.disabled = false;
             }
         });
     });
