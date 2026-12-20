@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Profil von {{ current_user.username }} – Was koche ich heute?{% endblock %}
+{% block title %}{{ current_user.username }}'s Profile – What's for Dinner?{% endblock %}
 {% block content %}
 <section class="profile-header">
     <h1>{{ current_user.username }}</h1>
     <p class="muted">
-        {{ rated_items | length }} Bewertungen, {{ favorite_items | length }} gemerkte Rezepte, {{ interactions | length }} letzte Aktionen
+        {{ rated_items | length }} ratings, {{ favorite_items | length }} saved recipes, {{ interactions | length }} recent actions
     </p>
 
     {% if top_ingredients %}
     <div class="taste-block">
-        <h2>Zutaten, die dir oft gefallen</h2>
+        <h2>Ingredients you tend to enjoy</h2>
         <div class="chips-wrap">
             {% for ing in top_ingredients %}
             <a class="chip-link" href="{{ url_for('index', ingredients=ing) }}">{{ ing }}</a>
@@ -17,13 +17,13 @@
         </div>
     </div>
     {% else %}
-    <p class="muted">Bewerte Rezepte mit 4 oder 5 Sternen oder merke dir Favoriten, damit dein Geschmacksprofil sichtbar wird.</p>
+    <p class="muted">Rate recipes with 4 or 5 stars or save favorites to build your personal taste profile.</p>
     {% endif %}
 </section>
 
 <div class="profile-columns">
     <section class="profile-section">
-        <h2>Bewertete Rezepte</h2>
+        <h2>Rated Recipes</h2>
         {% if rated_items %}
         <ul class="ruled-list">
             {% for item in rated_items %}
@@ -34,29 +34,29 @@
             {% endfor %}
         </ul>
         {% else %}
-        <p class="muted">Noch keine Bewertungen abgegeben.</p>
+        <p class="muted">No ratings yet.</p>
         {% endif %}
     </section>
 
     <section class="profile-section">
-        <h2>Gemerkte Rezepte</h2>
+        <h2>Saved Recipes</h2>
         {% if favorite_items %}
         <ul class="ruled-list">
             {% for r in favorite_items %}
             <li>
                 <a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.name }}</a>
-                {% if r.duration is not none %}<span class="muted">{{ r.duration | round | int }} Min.</span>{% endif %}
+                {% if r.duration is not none %}<span class="muted">{{ r.duration | round | int }} min</span>{% endif %}
             </li>
             {% endfor %}
         </ul>
         {% else %}
-        <p class="muted">Noch keine Rezepte gemerkt.</p>
+        <p class="muted">No saved recipes yet.</p>
         {% endif %}
     </section>
 </div>
 
 <section class="profile-section">
-    <h2>Letzte Aktivitäten</h2>
+    <h2>Recent Activity</h2>
     {% if interactions %}
     <ul class="ruled-list">
         {% for ev in interactions %}
@@ -74,7 +74,7 @@
         {% endfor %}
     </ul>
     {% else %}
-    <p class="muted">Noch keine Aktivitäten aufgezeichnet.</p>
+    <p class="muted">No activity recorded yet.</p>
     {% endif %}
 </section>
 {% endblock %}

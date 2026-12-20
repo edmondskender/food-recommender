@@ -257,7 +257,7 @@ class ContentBasedRecommender:
         hide_disliked: bool = False,
         k: int = 12,
     ) -> list[Recommendation]:
-        """Context-aware recommendations with hard filters, diversity, and German explanations."""
+        """Context-aware recommendations with hard filters, diversity, and explanations."""
         state = self._state
         query_vec, query_tokens = self._build_query_vector(ingredients)
         profile = self._get_effective_profile(state, user_id, favorites=favorites)
@@ -322,21 +322,21 @@ class ContentBasedRecommender:
             if matched:
                 preview = ", ".join(matched[:3])
                 if len(matched) == 1:
-                    reasons.append(f"Passt zu deiner Zutat: {preview}")
+                    reasons.append(f"Matches your ingredient: {preview}")
                 else:
-                    reasons.append(f"Passt zu {len(matched)} deiner Zutaten: {preview}")
+                    reasons.append(f"Matches {len(matched)} of your ingredients: {preview}")
             if has_profile and p_sim >= 0.12:
-                reasons.append("Passt zu deinem Geschmacksprofil")
+                reasons.append("Matches your taste profile")
             if meta.get("duration") is not None and float(meta["duration"]) <= 30.0:
-                reasons.append(f"Schnell fertig ({int(round(float(meta['duration'])))} Min.)")
+                reasons.append(f"Quick to make ({int(round(float(meta['duration'])))} min)")
             if meta.get("protein") is not None and float(meta["protein"]) >= 25.0:
-                reasons.append(f"Proteinreich ({int(round(float(meta['protein'])))} g)")
+                reasons.append(f"High protein ({int(round(float(meta['protein'])))} g)")
             if not reasons:
                 cnt = int(meta.get("review_count") or 0)
                 if cnt > 0 and meta.get("avg_rating") is not None:
-                    reasons.append(f"Beliebt ({float(meta['avg_rating']):.1f} ★ aus {cnt} Reviews)")
+                    reasons.append(f"Popular ({float(meta['avg_rating']):.1f} ★ from {cnt} reviews)")
                 else:
-                    reasons.append("Gut bewertete Empfehlung")
+                    reasons.append("Well-rated recommendation")
 
             pred_rating = self.predict(user_id, rid) if user_id is not None else self._bayesian_rating[rid]
             recommendations.append(
@@ -373,9 +373,9 @@ class ContentBasedRecommender:
             meta = self.recipes_meta[rid]
             overlap = [ing for ing in meta.get("ingredients", []) if ing in target_ings]
             reasons = (
-                [f"{len(overlap)} gemeinsame Zutaten: {', '.join(overlap[:3])}"]
+                [f"{len(overlap)} shared ingredients: {', '.join(overlap[:3])}"]
                 if overlap
-                else ["Ähnliches Zutatenprofil"]
+                else ["Similar ingredient profile"]
             )
             results.append(
                 Recommendation(

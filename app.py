@@ -1,4 +1,4 @@
-"""Flask web application for the Feierabend- & Kuehlschrank-Food-Recommender."""
+"""Flask web application for the Pantry & Weeknight Food Recommender."""
 
 from __future__ import annotations
 
@@ -95,7 +95,7 @@ def create_app(
             user = user_store.get_user(int(uid))
             if user is not None:
                 return user
-        guest = user_store.get_or_create_user("Gast")
+        guest = user_store.get_or_create_user("Guest")
         session["user_id"] = guest["id"]
         return guest
 
@@ -210,7 +210,7 @@ def create_app(
     @flask_app.post("/user/switch")
     def switch_user():
         username = (request.form.get("username") or "").strip()
-        user = user_store.get_or_create_user(username or "Gast")
+        user = user_store.get_or_create_user(username or "Guest")
         session["user_id"] = user["id"]
         next_target = request.form.get("next") or "index"
         if next_target == "profile":

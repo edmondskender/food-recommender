@@ -1,25 +1,25 @@
-# Anforderungs-Skizze: Feierabend- & Kühlschrank-Assistent
+# Requirements Sketch: Pantry & Weeknight Food Recommender
 
-**Modul:** Recommender Systeme (73110, WS 26/27, Universität Regensburg)  
-**Autor:** Edmond (Einzelprojekt)
+**Course:** Recommender Systems (73110, WS 26/27, University of Regensburg)  
+**Author:** Edmond (Solo Project)
 
-## 1. Ausgangssituation & Problemstellung
+## 1. Context & Problem Statement
 
-Im Alltag stehen Menschen abends nach der Arbeit oder direkt im Supermarkt oft vor derselben Frage: *„Was koche ich heute mit den Zutaten, die ich bereits zu Hause habe – passend zu meiner verfügbaren Zeit, meinen Ernährungszielen und meinem persönlichen Geschmack?“* Herkömmliche Rezeptportale bieten zwar Stichwortsuchen, berücksichtigen aber weder vorhandene Vorräte kombiniert mit Nährwert- und Zeitgrenzen noch lernen sie aus bisherigen Bewertungen, während sie gleichzeitig oft sehr ähnliche Gerichte untereinander auflisten.
+On busy weeknights or while grocery shopping, people frequently face the same question: *"What can I cook today using the ingredients I already have at home — fitting my available time, nutrition goals, and personal taste?"* Standard recipe portals support keyword search, but rarely combine pantry availability with nutrition and time constraints, personal feedback learning, and diversity in the top results.
 
-## 2. Zielgruppe & Kern-Anwendungsfälle (Use Cases)
+## 2. Target Audience & Core Use Cases
 
-1. **Situativer Einstieg über Vorräte (Cold-Start):** Nutzer geben vorhandene Zutaten (z. B. Brokkoli, Hähnchen, Käse) ein und erhalten sofort passende Rezepte – auch ohne vorherige Bewertungen.
-2. **Kontext- & Nährwert-Filter:** Optionale Einschränkung nach maximaler Zubereitungszeit (Minuten), maximalen Kalorien (`kcal`) und minimalem Proteingehalt (g).
-3. **Personalisierung & Feedback-Schleife:** Nutzer können Rezepte auf einer 1–5-Sterne-Skala bewerten und als Favorit speichern. Das System passt zukünftige Empfehlungen an das gelernte Geschmacksprofil an und blendet bei Bedarf negativ bewertete Rezepte aus.
-4. **Abwechslung & Erklärbarkeit:** Eine Diversitäts-Dämpfung verhindert, dass nahezu identische Rezepte die oberen Plätze dominieren. Jede Empfehlung zeigt verständliche Gründe (*„Passt zu 3 deiner Zutaten“*, *„Ähnlich zu deinen Favoriten“*).
+1. **Situational Pantry Cold-Start:** Users enter ingredients they have on hand (e.g., chicken, broccoli, garlic) and immediately receive relevant recipes — even without prior ratings.
+2. **Context & Nutrition Filters:** Optional hard constraints for maximum cooking time (minutes), maximum calories (`kcal`), and minimum protein (g).
+3. **Personalization & Feedback Loop:** Users rate recipes on a 1–5 star scale and save favorites. The system updates a personal taste profile and optionally hides poorly rated recipes.
+4. **Diversity & Explainability:** MMR-inspired diversity reranking prevents near-duplicate recipes from dominating the top positions. Every recommendation displays clear reasons (*"Matches 3 of your ingredients"*, *"Matches your taste profile"*).
 
-## 3. Datenbasis & Datenhaltung
+## 3. Data & Persistence
 
-- **Rezept- & Bewertungsdaten:** All-Recipes-Datensatz (`all_recipe.csv` mit Zutaten, Nährwerten, Dauer, Schritten und `all_recipe_reviews.csv` mit Nutzerbewertungen).
-- **Persistenz (SQLite):** Trennung zwischen einem kompakten, unveränderlichen Rezept-Katalog im Repository und einer persistenten Nutzer-Datenbank (`RECSYS_DATA_DIR/app.db`) für Profile, Bewertungen, Favoriten und Interaktionslogs (`search`, `view`, `rate`, `favorite`).
+- **Recipe & review data:** All-Recipes dataset (`all_recipe.csv` with ingredients, nutrition, duration, preparation steps; `all_recipe_reviews.csv` with user reviews).
+- **Persistence (SQLite):** Clean separation between a compact, read-only recipe catalog committed to the repository (`catalog/recipes.db`) and a persistent user database (`RECSYS_DATA_DIR/app.db`) for profiles, ratings, favorites, and interaction logs (`search`, `view`, `rate`, `favorite`).
 
-## 4. Ausbaupfad (Etappe 1 → Etappe 2)
+## 4. Roadmap (Stage 1 → Stage 2)
 
-- **Etappe 1 (Deployment-MVP, Dezember 2026):** Stabile Flask-Webanwendung mit Content-Based TF-IDF-Recommender, Kontextfiltern, SQLite-Persistenz und Lab-kompatibler Recommender-Schnittstelle (`fit`, `predict`, `recommend`).
-- **Etappe 2 (Verteidigung, April 2027):** Erweiterung zum Hybrid-Recommender durch Einbindung von Collaborative Filtering aus den Review-Daten sowie systematische Offline-Evaluation (z. B. `NDCG@10`, `Recall@10`, `RMSE`) im Kurs-Benchmark gegen `TopPopular`, `UserKNN` und `FunkSVD`.
+- **Stage 1 (Deployment MVP, December 2026):** Production-ready Flask web application with a content-based TF-IDF recommender, context filters, SQLite persistence, and a Lab-Framework-compatible recommender interface (`fit`, `predict`, `recommend`).
+- **Stage 2 (Oral Defense, April 2027):** Extension to a hybrid recommender combining Collaborative Filtering trained on the review dataset with systematic offline evaluation (`NDCG@10`, `Recall@10`, `RMSE`) against course baselines (`TopPopular`, `UserKNN`, `FunkSVD`).

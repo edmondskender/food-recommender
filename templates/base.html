@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Was koche ich heute?{% endblock %}</title>
+    <title>{% block title %}What's for Dinner?{% endblock %}</title>
     <script>
         (function () {
             try {
@@ -19,24 +19,24 @@
 <body>
     <header class="site-header">
         <div class="container header-inner">
-            <a class="brand" href="{{ url_for('index') }}">Was koche ich heute?</a>
-            <nav class="nav-links" aria-label="Hauptnavigation">
-                <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Küche</a>
-                <a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Mein Profil</a>
+            <a class="brand" href="{{ url_for('index') }}">What's for Dinner?</a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Kitchen</a>
+                <a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">My Profile</a>
             </nav>
             <div class="header-controls">
                 <form class="user-switcher" method="post" action="{{ url_for('switch_user') }}">
-                    <label class="sr-only" for="username-input">Aktiver Name</label>
-                    <input id="username-input" type="text" name="username" value="{{ current_user.username }}" list="known-users" placeholder="Name eingeben" maxlength="40">
+                    <label class="sr-only" for="username-input">Active username</label>
+                    <input id="username-input" type="text" name="username" value="{{ current_user.username }}" list="known-users" placeholder="Enter name" maxlength="40">
                     <datalist id="known-users">
                         {% for u in all_users %}
                         <option value="{{ u.username }}"></option>
                         {% endfor %}
                     </datalist>
-                    <button type="submit" class="btn-outline">Profil wechseln</button>
+                    <button type="submit" class="btn-outline">Switch profile</button>
                 </form>
-                <button type="button" id="theme-toggle" class="btn-outline theme-toggle" aria-label="Farbschema umschalten">
-                    Dunkel
+                <button type="button" id="theme-toggle" class="btn-outline theme-toggle" aria-label="Toggle color theme">
+                    Dark
                 </button>
             </div>
         </div>
@@ -48,8 +48,8 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <span>Universität Regensburg, Recommender Systeme WS 26/27</span>
-            <span>{{ recipe_total }} Rezepte lokal verfügbar</span>
+            <span>University of Regensburg · Recommender Systems WS 26/27</span>
+            <span>{{ recipe_total }} recipes available locally</span>
         </div>
     </footer>
 </body>

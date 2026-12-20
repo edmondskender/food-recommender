@@ -4,7 +4,7 @@
     if (themeToggle) {
         const syncThemeLabel = () => {
             const isDark = document.documentElement.dataset.theme === "dark";
-            themeToggle.textContent = isDark ? "Hell" : "Dunkel";
+            themeToggle.textContent = isDark ? "Light" : "Dark";
             themeToggle.setAttribute("aria-pressed", String(isDark));
         };
         syncThemeLabel();
@@ -124,7 +124,7 @@
                 const label = btn.querySelector(".fav-label");
                 if (icon && label) {
                     icon.textContent = data.favorited ? "♥" : "♡";
-                    label.textContent = data.favorited ? "Gespeichert" : "Merken";
+                    label.textContent = data.favorited ? "Saved" : "Save";
                 } else {
                     btn.textContent = data.favorited ? "♥" : "♡";
                 }
@@ -158,11 +158,11 @@
                         b.classList.toggle("is-selected", Number(b.dataset.star) <= rating);
                     });
                     if (statusEl) {
-                        statusEl.textContent = `Gespeichert: ${rating} / 5 ★`;
+                        statusEl.textContent = `Saved: ${rating} / 5 ★`;
                     }
                 } catch (_err) {
                     if (statusEl) {
-                        statusEl.textContent = "Fehler beim Speichern.";
+                        statusEl.textContent = "Failed to save.";
                     }
                 }
             });

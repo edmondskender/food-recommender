@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ recipe.name }} – Was koche ich heute?{% endblock %}
+{% block title %}{{ recipe.name }} – What's for Dinner?{% endblock %}
 {% block content %}
 <div class="back-link">
-    <a href="{{ url_for('index') }}">Zurück zur Übersicht</a>
+    <a href="{{ url_for('index') }}">Back to overview</a>
 </div>
 
 <article class="recipe-sheet">
@@ -20,23 +20,23 @@
             data-recipe-id="{{ recipe.id }}"
         >
             <span class="fav-icon">{% if is_favorite %}♥{% else %}♡{% endif %}</span>
-            <span class="fav-label">{% if is_favorite %}Gemerkt{% else %}Merken{% endif %}</span>
+            <span class="fav-label">{% if is_favorite %}Saved{% else %}Save{% endif %}</span>
         </button>
     </header>
 
     <dl class="nutrition-table">
-        <div><dt>Kochzeit</dt><dd>{% if recipe.duration is not none %}{{ recipe.duration | round | int }} Min.{% else %}–{% endif %}</dd></div>
-        <div><dt>Kalorien</dt><dd>{% if recipe.kcal is not none %}{{ recipe.kcal | round | int }} kcal{% else %}–{% endif %}</dd></div>
+        <div><dt>Cook time</dt><dd>{% if recipe.duration is not none %}{{ recipe.duration | round | int }} min{% else %}–{% endif %}</dd></div>
+        <div><dt>Calories</dt><dd>{% if recipe.kcal is not none %}{{ recipe.kcal | round | int }} kcal{% else %}–{% endif %}</dd></div>
         <div><dt>Protein</dt><dd>{% if recipe.protein is not none %}{{ recipe.protein | round(1) }} g{% else %}–{% endif %}</dd></div>
-        <div><dt>Kohlenhydrate</dt><dd>{% if recipe.carbs is not none %}{{ recipe.carbs | round(1) }} g{% else %}–{% endif %}</dd></div>
-        <div><dt>Fett</dt><dd>{% if recipe.fat is not none %}{{ recipe.fat | round(1) }} g{% else %}–{% endif %}</dd></div>
-        <div><dt>Bewertungen</dt><dd>{% if recipe.avg_rating is not none %}{{ "%.1f"|format(recipe.avg_rating) }} ★ ({{ recipe.review_count }}){% else %}–{% endif %}</dd></div>
+        <div><dt>Carbs</dt><dd>{% if recipe.carbs is not none %}{{ recipe.carbs | round(1) }} g{% else %}–{% endif %}</dd></div>
+        <div><dt>Fat</dt><dd>{% if recipe.fat is not none %}{{ recipe.fat | round(1) }} g{% else %}–{% endif %}</dd></div>
+        <div><dt>Reviews</dt><dd>{% if recipe.avg_rating is not none %}{{ "%.1f"|format(recipe.avg_rating) }} ★ ({{ recipe.review_count }}){% else %}–{% endif %}</dd></div>
     </dl>
 
     <section class="rating-bar">
         <div>
-            <h2>Wie schmeckt dir dieses Rezept?</h2>
-            <p class="muted">Deine Bewertung passt die nächsten Vorschläge an deinen Geschmack an.</p>
+            <h2>How do you like this recipe?</h2>
+            <p class="muted">Your rating adapts future recommendations to your personal taste.</p>
         </div>
         <div class="rating-widget" data-url="{{ url_for('api_rate') }}" data-recipe-id="{{ recipe.id }}">
             {% for star in range(1, 6) %}
@@ -44,31 +44,31 @@
                 type="button"
                 class="star-btn {% if user_rating and star <= user_rating %}is-selected{% endif %}"
                 data-star="{{ star }}"
-                aria-label="{{ star }} Sterne vergeben"
+                aria-label="Rate {{ star }} stars"
             >★</button>
             {% endfor %}
             <span class="rating-status" id="rating-status">
-                {% if user_rating %}Gespeichert: {{ user_rating | int }} / 5 ★{% else %}Noch nicht bewertet{% endif %}
+                {% if user_rating %}Saved: {{ user_rating | int }} / 5 ★{% else %}Not rated yet{% endif %}
             </span>
         </div>
     </section>
 
     <div class="sheet-body">
         <section class="ingredients-col">
-            <h2>Zutaten ({{ recipe.ingredients | length }})</h2>
+            <h2>Ingredients ({{ recipe.ingredients | length }})</h2>
             <ul class="ingredient-list">
                 {% for ing in recipe.ingredients %}
                 {% set is_match = matched_tokens | select('in', ing) | list | length > 0 %}
                 <li class="{% if is_match %}ing-matched{% endif %}">
                     <span>{{ ing }}</span>
-                    {% if is_match %}<span class="match-note">da</span>{% endif %}
+                    {% if is_match %}<span class="match-note">in pantry</span>{% endif %}
                 </li>
                 {% endfor %}
             </ul>
         </section>
 
         <section class="steps-col">
-            <h2>Zubereitung</h2>
+            <h2>Directions</h2>
             <ol class="steps-list">
                 {% for step in recipe.directions_steps %}
                 <li>{{ step }}</li>
@@ -80,12 +80,12 @@
 
 {% if similar_recipes %}
 <section class="similar-section">
-    <h2>Ähnliche Rezepte</h2>
+    <h2>Similar Recipes</h2>
     <div class="recipe-ledger">
         {% for sim in similar_recipes %}
         <article class="ledger-item">
             <div class="ledger-top">
-                <span class="score-text">{{ (sim.score * 100) | round | int }} % Ähnlichkeit</span>
+                <span class="score-text">{{ (sim.score * 100) | round | int }}% similarity</span>
             </div>
             <h3 class="ledger-title">
                 <a href="{{ url_for('recipe_detail', recipe_id=sim.recipe_id) }}">{{ sim.recipe.name }}</a>

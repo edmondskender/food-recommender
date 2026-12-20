@@ -1,16 +1,16 @@
-# Feierabend- & Kühlschrank-Food-Recommender
+# Pantry & Weeknight Food Recommender
 
-Webanwendung für das Modul **Recommender Systeme (73110, WS 26/27, Universität Regensburg)** auf Basis des All-Recipes-Datensatzes.
+Web application for the course **Recommender Systems (73110, WS 26/27, University of Regensburg)** based on the All-Recipes dataset.
 
-## Überblick
+## Overview
 
-Der Assistent hilft im Alltag (abends zu Hause oder im Supermarkt) dabei, passende Rezepte anhand vorhandener Zutaten, verfügbarer Kochzeit, Nährwert-Zielen (`kcal`, Protein) und des eigenen Geschmacksprofils zu finden – mit nachvollziehbaren Empfehlungsgründen und Diversitäts-Dämpfung gegen eintönige Ergebnisse.
+The assistant helps users decide what to cook on weeknights or while grocery shopping by matching available pantry ingredients, cooking time limits, nutrition targets (`kcal`, protein), and a learned personal taste profile — with transparent explanations and diversity reranking to avoid monotonous top-N lists.
 
-- **Katalog-Datenbank:** Vorgebaute, kompakte SQLite-Datenbank (`catalog/recipes.db`, read-only im Repo) mit ~5.000 vollständigen, beliebten Rezepten und vorberechneten TF-IDF-Zutaten-Gewichten.
-- **Nutzer-Datenbank:** Persistente SQLite-Datenbank unter `RECSYS_DATA_DIR/app.db` (außerhalb des Git-Repos) für Nutzerprofile, Bewertungen, Favoriten und Interaktionslogs.
-- **Recommender:** Content-Based TF-IDF mit Bayesschem Qualitäts-Prior (Cold-Start), Nutzer-Geschmacksprofil, harten Kontextfiltern und MMR-inspirierter Diversitäts-Dämpfung. Schnittstellen-kompatibel (`fit`, `predict`, `recommend`) zum Kurs-Lab-Framework für die Offline-Evaluation in Etappe 2.
+- **Catalog database:** Prebuilt, compact SQLite database (`catalog/recipes.db`, read-only in the repo) containing 5,000 complete, well-reviewed recipes and precomputed L2-normalized TF-IDF ingredient weights.
+- **User database:** Persistent SQLite database under `RECSYS_DATA_DIR/app.db` (outside the Git repository) storing user profiles, ratings, favorites, and interaction logs.
+- **Recommender:** Content-based TF-IDF cosine similarity with a Bayesian quality prior (cold-start), user taste profile, hard context filters, and MMR-inspired diversity reranking. Interface-compatible (`fit`, `predict`, `recommend`) with the course Lab-Framework for offline evaluation in Stage 2.
 
-## Lokale Einrichtung & Start
+## Local Setup & Run
 
 ```bash
 python3 -m venv .venv
@@ -19,9 +19,9 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Die Anwendung läuft anschließend lokal unter `http://127.0.0.1:5000`.
+The application then runs locally at `http://127.0.0.1:5000`.
 
-### Katalog neu erzeugen (nur lokal mit Rohdaten)
+### Rebuild the catalog (local only, requires raw datasets)
 
 ```bash
 python scripts/build_catalog.py \
@@ -31,15 +31,15 @@ python scripts/build_catalog.py \
   --limit 5000
 ```
 
-### Tests ausführen
+### Run tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Uni-Server-Deployment
+## University Server Deployment
 
-- Einstiegspunkt: `from app import app` in `app.py` (WSGI-kompatibel, kein `debug=True` beim Import).
-- Alle Links, Assets und API-Aufrufe nutzen `url_for(...)` und funktionieren automatisch unter `/groupN/`.
-- Persistente Nutzerdaten liegen unter `RECSYS_DATA_DIR` (Fallback lokal: `./data/app.db`).
-- Keine externen APIs, keine CDNs, keine schweren ML-Abhängigkeiten (`requirements.txt` enthält nur `Flask`).
+- Entry point: `from app import app` in `app.py` (WSGI-compatible, `debug=False` on import).
+- All links, static assets, and API calls use `url_for(...)` and work automatically under `/groupN/`.
+- Persistent user state is stored under `RECSYS_DATA_DIR` (local fallback: `./data/app.db`).
+- No external APIs, no external CDNs (fonts are self-hosted in `static/fonts/`), no heavy ML dependencies (`requirements.txt` contains only `Flask`).
