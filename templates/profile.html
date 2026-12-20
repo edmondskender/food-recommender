@@ -1,36 +1,35 @@
 {% extends "base.html" %}
-{% block title %}Profil {{ current_user.username }} · Kühlschrank-Assistent{% endblock %}
+{% block title %}Profil von {{ current_user.username }} – Was koche ich heute?{% endblock %}
 {% block content %}
-<section class="hero-card">
-    <div class="hero-eyebrow">Persistentes Nutzerprofil (SQLite)</div>
-    <h1>Hallo, {{ current_user.username }}</h1>
-    <p class="hero-sub">
-        {{ rated_items | length }} Bewertungen · {{ favorite_items | length }} Favoriten · {{ interactions | length }} letzte Interaktionen
+<section class="profile-header">
+    <h1>{{ current_user.username }}</h1>
+    <p class="muted">
+        {{ rated_items | length }} Bewertungen, {{ favorite_items | length }} gemerkte Rezepte, {{ interactions | length }} letzte Aktionen
     </p>
 
     {% if top_ingredients %}
-    <div class="taste-profile">
-        <h3>Dein gelerntes Geschmacksprofil</h3>
-        <div class="quick-chips">
+    <div class="taste-block">
+        <h2>Zutaten, die dir oft gefallen</h2>
+        <div class="chips-wrap">
             {% for ing in top_ingredients %}
             <a class="chip-link" href="{{ url_for('index', ingredients=ing) }}">{{ ing }}</a>
             {% endfor %}
         </div>
     </div>
     {% else %}
-    <p class="muted">Bewerte Rezepte mit 4–5 Sternen oder speichere Favoriten, um dein Geschmacksprofil aufzubauen.</p>
+    <p class="muted">Bewerte Rezepte mit 4 oder 5 Sternen oder merke dir Favoriten, damit dein Geschmacksprofil sichtbar wird.</p>
     {% endif %}
 </section>
 
-<div class="profile-grid">
-    <section class="panel-card">
-        <h2>Deine Bewertungen</h2>
+<div class="profile-columns">
+    <section class="profile-section">
+        <h2>Bewertete Rezepte</h2>
         {% if rated_items %}
-        <ul class="simple-list">
+        <ul class="ruled-list">
             {% for item in rated_items %}
             <li>
                 <a href="{{ url_for('recipe_detail', recipe_id=item.recipe.id) }}">{{ item.recipe.name }}</a>
-                <span class="score-pill">{{ item.rating | int }} ★</span>
+                <span class="score-text">{{ item.rating | int }} / 5 ★</span>
             </li>
             {% endfor %}
         </ul>
@@ -39,10 +38,10 @@
         {% endif %}
     </section>
 
-    <section class="panel-card">
-        <h2>Deine Favoriten</h2>
+    <section class="profile-section">
+        <h2>Gemerkte Rezepte</h2>
         {% if favorite_items %}
-        <ul class="simple-list">
+        <ul class="ruled-list">
             {% for r in favorite_items %}
             <li>
                 <a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.name }}</a>
@@ -51,15 +50,15 @@
             {% endfor %}
         </ul>
         {% else %}
-        <p class="muted">Noch keine Favoriten gespeichert.</p>
+        <p class="muted">Noch keine Rezepte gemerkt.</p>
         {% endif %}
     </section>
 </div>
 
-<section class="panel-card">
-    <h2>Letzte Interaktionen (Log)</h2>
+<section class="profile-section">
+    <h2>Letzte Aktivitäten</h2>
     {% if interactions %}
-    <ul class="simple-list">
+    <ul class="ruled-list">
         {% for ev in interactions %}
         <li>
             <span>
@@ -67,7 +66,7 @@
                 {% if ev.recipe_id and ev.recipe_id in recipes_meta %}
                     – <a href="{{ url_for('recipe_detail', recipe_id=ev.recipe_id) }}">{{ recipes_meta[ev.recipe_id].name }}</a>
                 {% elif ev.context.ingredients %}
-                    – Zutaten: {{ ev.context.ingredients | join(', ') }}
+                    – {{ ev.context.ingredients | join(', ') }}
                 {% endif %}
             </span>
             <span class="muted">{{ ev.created_at }}</span>
@@ -75,7 +74,7 @@
         {% endfor %}
     </ul>
     {% else %}
-    <p class="muted">Noch keine Interaktionen aufgezeichnet.</p>
+    <p class="muted">Noch keine Aktivitäten aufgezeichnet.</p>
     {% endif %}
 </section>
 {% endblock %}

@@ -1,18 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Entdecken · Kühlschrank-Assistent{% endblock %}
+{% block title %}Was koche ich heute?{% endblock %}
 {% block content %}
-<section class="hero-card">
-    <div class="hero-eyebrow">Feierabend- &amp; Kühlschrank-Assistent · Content-Based TF-IDF</div>
-    <h1>Was kochen wir heute, {{ current_user.username }}?</h1>
-    <p class="hero-sub">
-        Gib vorhandene Zutaten ein und setze optionale Zeit- oder Nährwert-Grenzen.
-        Deine Bewertungen und Favoriten verfeinern die Empfehlungen automatisch.
-    </p>
+<div class="workbench">
+    <aside class="pantry-rail" aria-label="Zutaten und Filter">
+        <h1 class="rail-title">Was hast du da, {{ current_user.username }}?</h1>
+        <p class="rail-intro">
+            Gib deine Vorräte ein und grenze bei Bedarf Kochzeit oder Nährwerte ein. Deine Bewertungen formen zukünftige Vorschläge.
+        </p>
 
-    <form class="search-form" method="get" action="{{ url_for('index') }}">
-        <div class="input-row">
+        <form class="search-form" method="get" action="{{ url_for('index') }}">
             <div class="autocomplete-wrap">
-                <label class="field-label" for="ingredients-input">Vorhandene Zutaten (kommagetrennt)</label>
+                <label class="field-label" for="ingredients-input">Zutaten zu Hause (kommagetrennt)</label>
                 <input
                     id="ingredients-input"
                     type="text"
@@ -20,111 +18,167 @@
                     value="{{ raw_ingredients }}"
                     autocomplete="off"
                     data-ingredients-url="{{ url_for('api_ingredients') }}"
-                    placeholder="z. B. chicken, broccoli, garlic, cheddar"
+                    placeholder="chicken, broccoli, garlic"
                 >
                 <div id="ingredient-suggestions" class="suggestions-dropdown" hidden></div>
             </div>
-            <button type="submit" class="btn-primary search-submit">Empfehlungen finden</button>
-        </div>
 
-        <div class="quick-chips">
-            <span class="chips-label">Schnell hinzufügen:</span>
-            {% for ing in quick_ingredients[:8] %}
-            <button type="button" class="chip-btn" data-add-ingredient="{{ ing }}">+ {{ ing }}</button>
-            {% endfor %}
-        </div>
-
-        <div class="filters-grid">
-            <label class="filter-field">
-                <span>Max. Kochzeit (Min.)</span>
-                <input type="number" name="max_duration" min="1" step="1" value="{{ max_duration|int if max_duration else '' }}" placeholder="z. B. 30">
-            </label>
-            <label class="filter-field">
-                <span>Max. Kalorien (kcal)</span>
-                <input type="number" name="max_kcal" min="1" step="1" value="{{ max_kcal|int if max_kcal else '' }}" placeholder="z. B. 550">
-            </label>
-            <label class="filter-field">
-                <span>Min. Protein (g)</span>
-                <input type="number" name="min_protein" min="1" step="1" value="{{ min_protein|int if min_protein else '' }}" placeholder="z. B. 25">
-            </label>
-            <label class="filter-checkbox">
-                <input type="checkbox" name="hide_disliked" value="1" {% if hide_disliked %}checked{% endif %}>
-                <span>Schlecht bewertete (≤ 2 ★) ausblenden</span>
-            </label>
-        </div>
-    </form>
-</section>
-
-<section class="results-section">
-    <div class="section-header">
-        <h2>
-            {% if selected_ingredients %}
-                Empfehlungen für: {{ selected_ingredients | join(', ') }}
-            {% else %}
-                Top-Empfehlungen für dich
-            {% endif %}
-        </h2>
-        <span class="result-count">{{ recommendations | length }} Ergebnisse</span>
-    </div>
-
-    {% if recommendations %}
-    <div class="recipe-grid">
-        {% for rec in recommendations %}
-        {% set r = rec.recipe %}
-        <article class="recipe-card">
-            <div class="card-top">
-                <span class="score-pill">Match {{ (rec.score * 100) | round | int }}%</span>
-                <button
-                    type="button"
-                    class="fav-btn {% if rec.recipe_id in favorites %}is-active{% endif %}"
-                    data-url="{{ url_for('api_favorite') }}"
-                    data-recipe-id="{{ rec.recipe_id }}"
-                    aria-label="Als Favorit speichern"
-                    title="Als Favorit speichern"
-                >
-                    {% if rec.recipe_id in favorites %}♥{% else %}♡{% endif %}
-                </button>
+            <div class="quick-chips">
+                <span class="chips-label">Häufige Zutaten:</span>
+                <div class="chips-wrap">
+                    {% for ing in quick_ingredients[:8] %}
+                    <button type="button" class="chip-btn" data-add-ingredient="{{ ing }}">{{ ing }}</button>
+                    {% endfor %}
+                </div>
             </div>
 
-            <h3 class="card-title">
-                <a href="{{ url_for('recipe_detail', recipe_id=rec.recipe_id, ingredients=raw_ingredients) if raw_ingredients else url_for('recipe_detail', recipe_id=rec.recipe_id) }}">
-                    {{ r.name }}
-                </a>
-            </h3>
-
-            {% if r.description %}
-            <p class="card-desc">{{ r.description[:130] }}{% if r.description|length > 130 %}…{% endif %}</p>
-            {% endif %}
-
-            <div class="meta-pills">
-                {% if r.duration is not none %}<span>⏱ {{ r.duration | round | int }} Min.</span>{% endif %}
-                {% if r.kcal is not none %}<span>🔥 {{ r.kcal | round | int }} kcal</span>{% endif %}
-                {% if r.protein is not none %}<span>💪 {{ r.protein | round | int }} g P</span>{% endif %}
-                {% if r.avg_rating is not none %}<span>★ {{ "%.1f"|format(r.avg_rating) }}</span>{% endif %}
+            <div class="filters-stack">
+                <label class="filter-field">
+                    <span>Höchstens Kochzeit (Minuten)</span>
+                    <input type="number" name="max_duration" min="1" step="1" value="{{ max_duration|int if max_duration else '' }}" placeholder="z. B. 30">
+                </label>
+                <label class="filter-field">
+                    <span>Höchstens Kalorien (kcal)</span>
+                    <input type="number" name="max_kcal" min="1" step="1" value="{{ max_kcal|int if max_kcal else '' }}" placeholder="z. B. 550">
+                </label>
+                <label class="filter-field">
+                    <span>Mindestens Protein (g)</span>
+                    <input type="number" name="min_protein" min="1" step="1" value="{{ min_protein|int if min_protein else '' }}" placeholder="z. B. 15">
+                </label>
+                <label class="filter-checkbox">
+                    <input type="checkbox" name="hide_disliked" value="1" {% if hide_disliked %}checked{% endif %}>
+                    <span>Schlecht bewertete Rezepte ausblenden</span>
+                </label>
             </div>
 
-            <ul class="reason-list">
-                {% for reason in rec.reasons %}
-                <li>{{ reason }}</li>
-                {% endfor %}
-            </ul>
-
-            <div class="card-footer">
-                <a class="btn-link" href="{{ url_for('recipe_detail', recipe_id=rec.recipe_id, ingredients=raw_ingredients) if raw_ingredients else url_for('recipe_detail', recipe_id=rec.recipe_id) }}">
-                    Rezept ansehen →
-                </a>
-                {% if rec.recipe_id in user_ratings %}
-                <span class="user-rated-badge">Deine Wertung: {{ user_ratings[rec.recipe_id] | int }} ★</span>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Rezepte finden</button>
+                {% if raw_ingredients or max_duration or max_kcal or min_protein or hide_disliked %}
+                <a class="btn-text" href="{{ url_for('index') }}">Zurücksetzen</a>
                 {% endif %}
             </div>
-        </article>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="empty-state">
-        <p>Keine Rezepte für diese Filterkombination gefunden. Lockere am besten Zeit- oder Nährwertfilter.</p>
-        <a class="btn-secondary" href="{{ url_for('index') }}">Filter zurücksetzen</a>
-    </div>
-    {% endif %}
-</section>
+        </form>
+    </aside>
+
+    <section class="results-column">
+        <div class="results-head">
+            <h2>
+                {% if selected_ingredients %}
+                    Vorschläge für {{ selected_ingredients | join(', ') }}
+                {% else %}
+                    Empfehlungen für heute
+                {% endif %}
+            </h2>
+            <span class="result-count">{{ recommendations | length }} Treffer</span>
+        </div>
+
+        {% if recommendations %}
+            {% set lead = recommendations[0] %}
+            {% set lr = lead.recipe %}
+            <article class="lead-recipe">
+                <div class="lead-meta-row">
+                    <span class="match-indicator">Beste Wahl ({{ (lead.score * 100) | round | int }} % Passung)</span>
+                    <button
+                        type="button"
+                        class="fav-btn {% if lead.recipe_id in favorites %}is-active{% endif %}"
+                        data-url="{{ url_for('api_favorite') }}"
+                        data-recipe-id="{{ lead.recipe_id }}"
+                        aria-label="Rezept merken"
+                    >
+                        <span class="fav-icon">{% if lead.recipe_id in favorites %}♥{% else %}♡{% endif %}</span>
+                        <span class="fav-label">{% if lead.recipe_id in favorites %}Gemerkt{% else %}Merken{% endif %}</span>
+                    </button>
+                </div>
+
+                <h3 class="lead-title">
+                    <a href="{{ url_for('recipe_detail', recipe_id=lead.recipe_id, ingredients=raw_ingredients) if raw_ingredients else url_for('recipe_detail', recipe_id=lead.recipe_id) }}">
+                        {{ lr.name }}
+                    </a>
+                </h3>
+
+                {% if lr.description %}
+                <p class="lead-desc">{{ lr.description[:220] }}{% if lr.description|length > 220 %}…{% endif %}</p>
+                {% endif %}
+
+                <dl class="facts-strip">
+                    {% if lr.duration is not none %}<div><dt>Zeit</dt><dd>{{ lr.duration | round | int }} Min.</dd></div>{% endif %}
+                    {% if lr.kcal is not none %}<div><dt>Energie</dt><dd>{{ lr.kcal | round | int }} kcal</dd></div>{% endif %}
+                    {% if lr.protein is not none %}<div><dt>Protein</dt><dd>{{ lr.protein | round | int }} g</dd></div>{% endif %}
+                    {% if lr.avg_rating is not none %}<div><dt>Wertung</dt><dd>{{ "%.1f"|format(lr.avg_rating) }} / 5</dd></div>{% endif %}
+                </dl>
+
+                <ul class="reason-list">
+                    {% for reason in lead.reasons %}
+                    <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+
+                <div class="lead-actions">
+                    <a class="btn-primary" href="{{ url_for('recipe_detail', recipe_id=lead.recipe_id, ingredients=raw_ingredients) if raw_ingredients else url_for('recipe_detail', recipe_id=lead.recipe_id) }}">
+                        Rezept öffnen
+                    </a>
+                    {% if lead.recipe_id in user_ratings %}
+                    <span class="user-rated-note">Deine Wertung: {{ user_ratings[lead.recipe_id] | int }} von 5 Sternen</span>
+                    {% endif %}
+                </div>
+            </article>
+
+            {% if recommendations | length > 1 %}
+            <div class="recipe-ledger">
+                {% for rec in recommendations[1:] %}
+                {% set r = rec.recipe %}
+                <article class="ledger-item">
+                    <div class="ledger-top">
+                        <span class="score-text">{{ (rec.score * 100) | round | int }} % Passung</span>
+                        <button
+                            type="button"
+                            class="fav-btn fav-compact {% if rec.recipe_id in favorites %}is-active{% endif %}"
+                            data-url="{{ url_for('api_favorite') }}"
+                            data-recipe-id="{{ rec.recipe_id }}"
+                            aria-label="Rezept merken"
+                            title="Rezept merken"
+                        >
+                            {% if rec.recipe_id in favorites %}♥{% else %}♡{% endif %}
+                        </button>
+                    </div>
+
+                    <h3 class="ledger-title">
+                        <a href="{{ url_for('recipe_detail', recipe_id=rec.recipe_id, ingredients=raw_ingredients) if raw_ingredients else url_for('recipe_detail', recipe_id=rec.recipe_id) }}">
+                            {{ r.name }}
+                        </a>
+                    </h3>
+
+                    {% if r.description %}
+                    <p class="ledger-desc">{{ r.description[:120] }}{% if r.description|length > 120 %}…{% endif %}</p>
+                    {% endif %}
+
+                    <div class="ledger-facts">
+                        {% if r.duration is not none %}<span>{{ r.duration | round | int }} Min.</span>{% endif %}
+                        {% if r.kcal is not none %}<span>{{ r.kcal | round | int }} kcal</span>{% endif %}
+                        {% if r.protein is not none %}<span>{{ r.protein | round | int }} g Protein</span>{% endif %}
+                        {% if r.avg_rating is not none %}<span>{{ "%.1f"|format(r.avg_rating) }} ★</span>{% endif %}
+                    </div>
+
+                    <ul class="reason-list">
+                        {% for reason in rec.reasons %}
+                        <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if rec.recipe_id in user_ratings %}
+                    <div class="user-rated-note">Deine Wertung: {{ user_ratings[rec.recipe_id] | int }} ★</div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <h3>Keine passenden Rezepte für diese Kombination</h3>
+            <p>Lockere die Zeit- oder Nährwertgrenzen oder probiere andere Zutaten aus dem Vorrat.</p>
+            <a class="btn-outline" href="{{ url_for('index') }}">Filter zurücksetzen</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}

@@ -3,30 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Kühlschrank-Assistent · Food RecSys{% endblock %}</title>
+    <title>{% block title %}Was koche ich heute?{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script defer src="{{ url_for('static', filename='script.js') }}"></script>
 </head>
 <body>
     <header class="site-header">
         <div class="container header-inner">
-            <a class="brand" href="{{ url_for('index') }}">
-                <span class="brand-mark">KR</span>
-                <span>Kühlschrank<strong>RecSys</strong></span>
-            </a>
+            <a class="brand" href="{{ url_for('index') }}">Was koche ich heute?</a>
             <nav class="nav-links" aria-label="Hauptnavigation">
-                <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Entdecken</a>
+                <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Küche</a>
                 <a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Mein Profil</a>
             </nav>
             <form class="user-switcher" method="post" action="{{ url_for('switch_user') }}">
-                <label class="sr-only" for="username-input">Nutzername</label>
-                <input id="username-input" type="text" name="username" value="{{ current_user.username }}" list="known-users" placeholder="Dein Name..." maxlength="40">
+                <label class="sr-only" for="username-input">Aktiver Name</label>
+                <input id="username-input" type="text" name="username" value="{{ current_user.username }}" list="known-users" placeholder="Name eingeben" maxlength="40">
                 <datalist id="known-users">
                     {% for u in all_users %}
                     <option value="{{ u.username }}"></option>
                     {% endfor %}
                 </datalist>
-                <button type="submit" class="btn-secondary">Wechseln</button>
+                <button type="submit" class="btn-outline">Profil wechseln</button>
             </form>
         </div>
     </header>
@@ -37,8 +34,8 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <span>Recommender Systeme · WS 26/27 · Universität Regensburg</span>
-            <span>{{ recipe_total }} Rezepte lokal im SQLite-Katalog</span>
+            <span>Universität Regensburg, Recommender Systeme WS 26/27</span>
+            <span>{{ recipe_total }} Rezepte lokal verfügbar</span>
         </div>
     </footer>
 </body>

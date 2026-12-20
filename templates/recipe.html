@@ -1,61 +1,42 @@
 {% extends "base.html" %}
-{% block title %}{{ recipe.name }} · Kühlschrank-Assistent{% endblock %}
+{% block title %}{{ recipe.name }} – Was koche ich heute?{% endblock %}
 {% block content %}
-<div class="breadcrumb">
-    <a href="{{ url_for('index') }}">← Zurück zur Übersicht</a>
+<div class="back-link">
+    <a href="{{ url_for('index') }}">Zurück zur Übersicht</a>
 </div>
 
-<article class="detail-card">
-    <div class="detail-header">
+<article class="recipe-sheet">
+    <header class="sheet-header">
         <div>
-            <span class="hero-eyebrow">{{ recipe.category }}</span>
             <h1>{{ recipe.name }}</h1>
             {% if recipe.description %}
-            <p class="detail-desc">{{ recipe.description }}</p>
+            <p class="sheet-desc">{{ recipe.description }}</p>
             {% endif %}
         </div>
         <button
             type="button"
-            class="fav-btn fav-btn-lg {% if is_favorite %}is-active{% endif %}"
+            class="fav-btn {% if is_favorite %}is-active{% endif %}"
             data-url="{{ url_for('api_favorite') }}"
             data-recipe-id="{{ recipe.id }}"
         >
             <span class="fav-icon">{% if is_favorite %}♥{% else %}♡{% endif %}</span>
-            <span class="fav-label">{% if is_favorite %}Gespeichert{% else %}Merken{% endif %}</span>
+            <span class="fav-label">{% if is_favorite %}Gemerkt{% else %}Merken{% endif %}</span>
         </button>
-    </div>
+    </header>
 
-    <div class="nutrition-bar">
-        <div class="stat-box">
-            <span class="stat-label">Kochzeit</span>
-            <strong>{% if recipe.duration is not none %}{{ recipe.duration | round | int }} Min.{% else %}–{% endif %}</strong>
-        </div>
-        <div class="stat-box">
-            <span class="stat-label">Kalorien</span>
-            <strong>{% if recipe.kcal is not none %}{{ recipe.kcal | round | int }} kcal{% else %}–{% endif %}</strong>
-        </div>
-        <div class="stat-box">
-            <span class="stat-label">Protein</span>
-            <strong>{% if recipe.protein is not none %}{{ recipe.protein | round(1) }} g{% else %}–{% endif %}</strong>
-        </div>
-        <div class="stat-box">
-            <span class="stat-label">Kohlenhydrate</span>
-            <strong>{% if recipe.carbs is not none %}{{ recipe.carbs | round(1) }} g{% else %}–{% endif %}</strong>
-        </div>
-        <div class="stat-box">
-            <span class="stat-label">Fett</span>
-            <strong>{% if recipe.fat is not none %}{{ recipe.fat | round(1) }} g{% else %}–{% endif %}</strong>
-        </div>
-        <div class="stat-box">
-            <span class="stat-label">Community</span>
-            <strong>{% if recipe.avg_rating is not none %}{{ "%.1f"|format(recipe.avg_rating) }} ★ ({{ recipe.review_count }}){% else %}–{% endif %}</strong>
-        </div>
-    </div>
+    <dl class="nutrition-table">
+        <div><dt>Kochzeit</dt><dd>{% if recipe.duration is not none %}{{ recipe.duration | round | int }} Min.{% else %}–{% endif %}</dd></div>
+        <div><dt>Kalorien</dt><dd>{% if recipe.kcal is not none %}{{ recipe.kcal | round | int }} kcal{% else %}–{% endif %}</dd></div>
+        <div><dt>Protein</dt><dd>{% if recipe.protein is not none %}{{ recipe.protein | round(1) }} g{% else %}–{% endif %}</dd></div>
+        <div><dt>Kohlenhydrate</dt><dd>{% if recipe.carbs is not none %}{{ recipe.carbs | round(1) }} g{% else %}–{% endif %}</dd></div>
+        <div><dt>Fett</dt><dd>{% if recipe.fat is not none %}{{ recipe.fat | round(1) }} g{% else %}–{% endif %}</dd></div>
+        <div><dt>Bewertungen</dt><dd>{% if recipe.avg_rating is not none %}{{ "%.1f"|format(recipe.avg_rating) }} ★ ({{ recipe.review_count }}){% else %}–{% endif %}</dd></div>
+    </dl>
 
-    <section class="rating-panel">
+    <section class="rating-bar">
         <div>
-            <h3>Wie gefällt dir dieses Rezept?</h3>
-            <p class="muted">Deine Bewertung trainiert direkt dein persönliches Geschmacksprofil.</p>
+            <h2>Wie schmeckt dir dieses Rezept?</h2>
+            <p class="muted">Deine Bewertung passt die nächsten Vorschläge an deinen Geschmack an.</p>
         </div>
         <div class="rating-widget" data-url="{{ url_for('api_rate') }}" data-recipe-id="{{ recipe.id }}">
             {% for star in range(1, 6) %}
@@ -72,20 +53,21 @@
         </div>
     </section>
 
-    <div class="detail-columns">
-        <section>
+    <div class="sheet-body">
+        <section class="ingredients-col">
             <h2>Zutaten ({{ recipe.ingredients | length }})</h2>
             <ul class="ingredient-list">
                 {% for ing in recipe.ingredients %}
                 {% set is_match = matched_tokens | select('in', ing) | list | length > 0 %}
                 <li class="{% if is_match %}ing-matched{% endif %}">
-                    {{ ing }}{% if is_match %} <span class="match-tag">vorhanden</span>{% endif %}
+                    <span>{{ ing }}</span>
+                    {% if is_match %}<span class="match-note">da</span>{% endif %}
                 </li>
                 {% endfor %}
             </ul>
         </section>
 
-        <section>
+        <section class="steps-col">
             <h2>Zubereitung</h2>
             <ol class="steps-list">
                 {% for step in recipe.directions_steps %}
@@ -97,17 +79,15 @@
 </article>
 
 {% if similar_recipes %}
-<section class="results-section">
-    <div class="section-header">
-        <h2>Ähnliche Rezepte (TF-IDF)</h2>
-    </div>
-    <div class="recipe-grid">
+<section class="similar-section">
+    <h2>Ähnliche Rezepte</h2>
+    <div class="recipe-ledger">
         {% for sim in similar_recipes %}
-        <article class="recipe-card">
-            <div class="card-top">
-                <span class="score-pill">Ähnlichkeit {{ (sim.score * 100) | round | int }}%</span>
+        <article class="ledger-item">
+            <div class="ledger-top">
+                <span class="score-text">{{ (sim.score * 100) | round | int }} % Ähnlichkeit</span>
             </div>
-            <h3 class="card-title">
+            <h3 class="ledger-title">
                 <a href="{{ url_for('recipe_detail', recipe_id=sim.recipe_id) }}">{{ sim.recipe.name }}</a>
             </h3>
             <ul class="reason-list">
