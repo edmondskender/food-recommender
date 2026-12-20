@@ -6,6 +6,10 @@ Web application for the course **Recommender Systems (73110, WS 26/27, Universit
 
 The assistant helps users decide what to cook on weeknights or while grocery shopping by matching available pantry ingredients, cooking time limits, nutrition targets (`kcal`, protein), and a learned personal taste profile — with transparent explanations and diversity reranking to avoid monotonous top-N lists.
 
+## Architecture
+
+![System Architecture](docs/architecture.svg)
+
 - **Catalog database:** Prebuilt, compact SQLite database (`catalog/recipes.db`, read-only in the repo) containing 5,000 complete, well-reviewed recipes and precomputed L2-normalized TF-IDF ingredient weights.
 - **User database:** Persistent SQLite database under `RECSYS_DATA_DIR/app.db` (outside the Git repository) storing user profiles, ratings, favorites, and interaction logs.
 - **Recommender:** Content-based TF-IDF cosine similarity with a Bayesian quality prior (cold-start), user taste profile, hard context filters, and MMR-inspired diversity reranking. Interface-compatible (`fit`, `predict`, `recommend`) with the course Lab-Framework for offline evaluation in Stage 2.
