@@ -104,3 +104,20 @@ class TestFlaskApp(unittest.TestCase):
                 self.assertEqual(client.get("/").status_code, 200)
         finally:
             os.chdir(old_cwd)
+
+    def test_all_pages_prefix_safe_and_no_external_cdns_and_static_assets_exist(self):
+        for path in ("/", f"/recipe/{self.valid_recipe_id}", "/profile"):
+            resp = self.client.get(path, base_url="http://localhost/group42")
+            self.assertEqual(resp.status_code, 200, f"Failed on {path}")
+            html = resp.get_data(as_text=True)
+            bad_root_attrs = re.findall(r'(?:href|src|action|data-[a-z-]+)="(/(?!group42/)[^"]*)"', html)
+            self.assertEqual(bad_root_attrs, [], f"Unprefixed URLs on {path}: {bad_root_attrs}")
+            head_match = re.search(r"<head>.*?</head>", html, re.DOTALL | re.IGNORECASE)
+            self.assertIsNotNone(head_match)
+            self.assertNotIn("http://", head_match.group(0))
+            self.assertNotIn("https://", head_match.group(0))
+
+        with self.client.get("/static/style.css") as css_resp:
+            self.assertEqual(css_resp.status_code, 200)
+        with self.client.get("/static/script.js") as js_resp:
+            self.assertEqual(js_resp.status_code, 200)
