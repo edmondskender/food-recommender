@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.*
+.vscode/
+.idea/
+data/
+*.csv
+*.zip
+.superpowers/
