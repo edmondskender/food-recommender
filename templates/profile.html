@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="profile">
+    <h1>Profil: {{ current_user.username }}</h1>
+    <ul>
+        {% for item in rated_items %}
+        <li><a href="{{ url_for('recipe_detail', recipe_id=item.recipe.id) }}">{{ item.recipe.name }}</a> ({{ item.rating }} ★)</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

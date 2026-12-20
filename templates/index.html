@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <h1>Was kochen wir heute?</h1>
+    <form method="get" action="{{ url_for('index') }}">
+        <input id="ingredients-input" name="ingredients" value="{{ raw_ingredients }}" data-ingredients-url="{{ url_for('api_ingredients') }}" placeholder="Zutaten...">
+        <button type="submit">Empfehlen</button>
+    </form>
+</section>
+<section class="recipe-grid">
+    {% for rec in recommendations %}
+    <article class="recipe-card">
+        <h3><a href="{{ url_for('recipe_detail', recipe_id=rec.recipe_id) }}">{{ rec.recipe.name }}</a></h3>
+        <button type="button" class="fav-btn" data-url="{{ url_for('api_favorite') }}" data-recipe-id="{{ rec.recipe_id }}">Favorit</button>
+    </article>
+    {% endfor %}
+</section>
+{% endblock %}
